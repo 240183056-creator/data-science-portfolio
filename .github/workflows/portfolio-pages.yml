@@ -1,6 +1,5 @@
 name: Publish portfolio
-on:
-  workflow_dispatch:
+on: workflow_dispatch
 permissions:
   contents: read
   pages: write
@@ -11,10 +10,24 @@ jobs:
     environment: github-pages
     steps:
       - uses: actions/checkout@v4
-      - name: Extract website
+      - name: Prepare website
         run: |
           python -m zipfile -e 'SDS307_HW3_Bekturgan_Dyussembaiuly (2).zip' _portfolio
-          test -f _portfolio/index.html
+          if [ ! -f _portfolio/index.html ]; then
+            python -m pip install markdown
+            python - <<'PY'
+          from pathlib import Path
+          import markdown
+          base = Path('_portfolio')
+          pages = sorted(base.rglob('README.md'), key=lambda p: len(p.parts))
+          for p in pages:
+              body = markdown.markdown(p.read_text().replace('README.md)', 'index.html)'), extensions=['tables','fenced_code'])
+              p.with_name('index.html').write_text('<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Data Science Portfolio</title><style>body{max-width:960px;margin:3rem auto;padding:0 1rem;font:17px/1.6 system-ui;color:#16342b}img{max-width:100%}td,th{padding:.55rem;text-align:left}a{color:#175943}</style>'+body)
+          home = pages[0].with_name('index.html').relative_to(base)
+          if home.as_posix() != 'index.html':
+              (base/'index.html').write_text('<meta http-equiv="refresh" content="0;url='+home.as_posix()+'">')
+          PY
+          fi
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _portfolio
