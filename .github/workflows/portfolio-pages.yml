@@ -1,0 +1,21 @@
+name: Publish portfolio
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment: github-pages
+    steps:
+      - uses: actions/checkout@v4
+      - name: Extract website
+        run: |
+          python -m zipfile -e 'SDS307_HW3_Bekturgan_Dyussembaiuly (2).zip' _portfolio
+          test -f _portfolio/index.html
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _portfolio
+      - uses: actions/deploy-pages@v4
